@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>图片压缩</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="container">
+<div class="nav">
+<a href="index.html">首页</a>
+<a href="image.html">图片压缩</a>
+<a href="text.html">文本工具</a>
+</div>
+<div class="content">
+<h2>🖼️ 图片压缩（可调节质量）</h2>
+
+<select id="quality">
+  <option value="0.2">20%（最小体积）</option>
+  <option value="0.4">40%</option>
+  <option value="0.6">60%</option>
+  <option value="0.8" selected>80%（推荐）</option>
+  <option value="0.9">90%</option>
+  <option value="1">100%（无损）</option>
+</select>
+
+<div class="upload-box">
+<p>点击或拖拽图片</p>
+<input type="file" id="file" accept="image/*">
+<button onclick="document.getElementById('file').click()">选择图片</button>
+</div>
+<div id="result"></div>
+</div>
+
+<script>
+const fileInput = document.getElementById('file')
+fileInput.onchange = compress
+
+function compress() {
+  const f = fileInput.files[0]
+  if (!f) return
+  const q = parseFloat(document.getElementById('quality').value)
+  const img = new Image()
+  img.src = URL.createObjectURL(f)
+  img.onload = () => {
+    const c = document.createElement('canvas')
+    const ctx = c.getContext('2d')
+    c.width = img.width
+    c.height = img.height
+    ctx.drawImage(img, 0, 0)
+    c.toBlob(blob => {
+      const url = URL.createObjectURL(blob)
+      document.getElementById('result').innerHTML = `
+        <p>原图：${(f.size/1024).toFixed(2)} KB</p>
+        <p>压缩后：${(blob.size/1024).toFixed(2)} KB</p>
+        <img src="${url}">
+        <a class="download" href="${url}" download="compressed.jpg">下载图片</a>
+      `
+    }, 'image/jpeg', q)
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>文本工具</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="container">
+<div class="nav">
+<a href="index.html">首页</a>
+<a href="image.html">图片压缩</a>
+<a href="text.html">文本工具</a>
+</div>
+<div class="content">
+
+<h2>📝 文本工具（加密/解密）</h2>
+
+<h3>🔐 特殊加密（带密码）</h3>
+<input type="text" id="key" placeholder="设置加密密码（密钥）">
+<textarea rows="3" id="plain" placeholder="输入要加密的文字"></textarea>
+<button onclick="doEnc()">加密</button>
+<div class="output" id="encOut"></div>
+
+<h3 style="margin-top:20px">🔓 解密（需相同密码）</h3>
+<textarea rows="3" id="cipher" placeholder="粘贴加密后的字符串"></textarea>
+<button onclick="doDec()">解密</button>
+<div class="output" id="decOut"></div>
+
+<h3 style="margin-top:20px">其他工具</h3>
+<button onclick="genPwd()">生成随机密码</button>
+<div class="output" id="pwdOut"></div>
+
+</div>
+
+<script>
+// 简易安全异或加密（你要的特殊加密方式）
+function xor(str, key) {
+  let res = ''
+  for (let i=0; i<str.length; i++) {
+    res += String.fromCharCode(str.charCodeAt(i) ^ key.charCodeAt(i % key.length))
+  }
+  return res
+}
+function toBase64(s) { return btoa(unescape(encodeURIComponent(s))) }
+function fromBase64(s) { return decodeURIComponent(escape(atob(s))) }
+
+function doEnc() {
+  const text = document.getElementById('plain').value
+  const key = document.getElementById('key').value
+  if (!key) { alert('请输入加密密码'); return }
+  const encrypted = xor(text, key)
+  document.getElementById('encOut').innerText = toBase64(encrypted)
+}
+
+function doDec() {
+  const cipher = document.getElementById('cipher').value
+  const key = document.getElementById('key').value
+  if (!key) { alert('请输入相同密码'); return }
+  try {
+    const decrypted = xor(fromBase64(cipher), key)
+    document.getElementById('decOut').innerText = decrypted
+  } catch(e) {
+    document.getElementById('decOut').innerText = '解密失败：密码错误或格式不正确'
+  }
+}
+
+function genPwd() {
+  const s = 'abcdefghkmnpqrstuvwxyz23456789ABCDEFGHKMNPQRSTUVWXYZ'
+  let p = ''
+  for (let i=0; i<16; i++) p += s[Math.floor(Math.random()*s.length)]
+  document.getElementById('pwdOut').innerText = p
+}
+</script>
+</body>
+</html>
